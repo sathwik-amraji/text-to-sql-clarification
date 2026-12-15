@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .env
 .vscode/
+check_db.py
+main.py
+setup_db.py
+students.db
