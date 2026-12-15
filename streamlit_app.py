@@ -1,9 +1,6 @@
 
 import streamlit as st
-
-from modules.clarification import check_clarification
-from modules.sql_generator import generate_sql
-from modules.query_executor import execute_query
+from modules.assistant import process_question
 
 
 st.set_page_config(
@@ -24,83 +21,151 @@ st.info(
     "or Show sales by product"
 )
 
-with st.form("question_form"):
+# Initialize session state
+if "pending_question" not in st.session_state:
+    st.session_state.pending_question = None
 
-    user_question = st.text_input(
-        "Enter your database question:"
-    )
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
 
-    submit = st.form_submit_button("Generate Results")
 
-if submit:
+# Display previous conversation
+for message in st.session_state.chat_history:
 
-    if not user_question.strip():
-        st.warning("Please enter a question.")
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
 
-    else:
 
-        clarification = check_clarification(user_question)
+# User input
+user_question = st.chat_input("Ask your database question...")
 
-        if clarification["needs_clarification"]:
 
-            st.warning(clarification["question"])
+if user_question:
+
+    st.session_state.chat_history.append({
+        "role": "user",
+        "content": user_question
+    })
+
+    with st.chat_message("user"):
+        st.markdown(user_question)
+
+    # Handle clarification follow-up
+    if st.session_state.pending_question is not None:
+
+        if not user_question.isdigit():
+
+            response_message = (
+                "Please provide a salary amount, "
+                "for example: 40000."
+            )
+
+            with st.chat_message("assistant"):
+                st.warning(response_message)
+
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "content": response_message
+            })
 
         else:
 
-            sql_query = generate_sql(user_question)
+            combined_question = (
+                st.session_state.pending_question
+                + " above "
+                + user_question
+            )
 
-            if not sql_query or sql_query == "NEEDS_CLARIFICATION":
+            st.session_state.pending_question = None
 
-                st.warning(
-                    "Please provide a clearer question "
-                    "about employees or sales."
-                )
+            response = process_question(combined_question)
+
+            with st.chat_message("assistant"):
+
+                if response["status"] == "success":
+
+                    st.code(response["sql"], language="sql")
+                    st.dataframe(
+                        response["data"],
+                        use_container_width=True
+                    )
+                    st.success(response["message"])
+
+                    assistant_message = response["message"]
+
+                else:
+
+                    assistant_message = response["message"]
+                    st.warning(assistant_message)
+
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "content": assistant_message
+            })
+
+    else:
+
+        response = process_question(user_question)
+
+        with st.chat_message("assistant"):
+
+            if response["status"] == "clarification":
+
+                st.warning(response["message"])
+                st.session_state.pending_question = user_question
+                assistant_message = response["message"]
+
+            elif response["status"] == "error":
+
+                st.error(response["message"])
+                assistant_message = response["message"]
 
             else:
 
                 st.subheader("Generated SQL")
-                st.code(sql_query, language="sql")
+                st.code(response["sql"], language="sql")
 
-                try:
+                st.subheader("Database Results")
 
-                    result = execute_query(sql_query)
+                if response["data"].empty:
+                    st.info("No matching records found.")
+                else:
+                    st.dataframe(
+                        response["data"],
+                        use_container_width=True
+                    )
 
-                    st.subheader("Database Results")
+                st.success(response["message"])
+                assistant_message = response["message"]
 
-                    if result.empty:
-                        st.info("No matching records found.")
-
-                    else:
-                        st.dataframe(
-                            result,
-                            use_container_width=True
-                        )
-
-                        st.success(
-                            f"Found {len(result)} records!"
-                        )
-
-                except Exception as error:
-
-                    st.error(f"Query error: {error}")
+        st.session_state.chat_history.append({
+            "role": "assistant",
+            "content": assistant_message
+        })
 
 
-st.divider()
+# Sidebar
+with st.sidebar:
 
-st.subheader("Try These Questions")
+    st.subheader("Try These Questions")
 
-st.markdown("""
-**Employee queries**
-- Show all employees
-- Show IT employees
-- Show employees earning above 40000
-- Who has the highest salary?
-- What is the average salary?
+    st.markdown("""
+    **Employee queries**
+    - Show all employees
+    - Show IT employees
+    - Show employees earning above 40000
+    - Who has the highest salary?
+    - What is the average salary?
 
-**Sales queries**
-- How many sales records are there?
-- What is the total sales amount?
-- What is the average sales?
-- Show sales by product
-- Which product has the highest sales?
-""")
+    **Sales queries**
+    - How many sales records are there?
+    - What is the total sales amount?
+    - What is the average sales?
+    - Show sales by product
+    - Which product has the highest sales?
+    """)
+
+    if st.button("Clear conversation"):
+        st.session_state.chat_history = []
+        st.session_state.pending_question = None
+        st.rerun()

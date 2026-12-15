@@ -1,20 +1,39 @@
-
-from modules.clarification import check_clarification
-
-
-# Test 1
-question1 = "Show employees with high salaries"
-
-result1 = check_clarification(question1)
-
-print("Test 1:")
-print(result1)
+﻿import unittest
+from modules.query_executor import execute_query
 
 
-# Test 2
-question2 = "Show employees earning above 40000"
+class TestQueryExecutor(unittest.TestCase):
 
-result2 = check_clarification(question2)
+    def test_valid_select_query(self):
+        result = execute_query("SELECT * FROM employees")
+        self.assertFalse(result.empty)
 
-print("\nTest 2:")
-print(result2)
+    def test_insert_is_blocked(self):
+        with self.assertRaises(ValueError):
+            execute_query(
+                "INSERT INTO employees VALUES (6, 'Test', 'IT', 30000, 'Hyderabad')"
+            )
+
+    def test_delete_is_blocked(self):
+        with self.assertRaises(ValueError):
+            execute_query("DELETE FROM employees")
+
+    def test_drop_is_blocked(self):
+        with self.assertRaises(ValueError):
+            execute_query("DROP TABLE employees")
+
+    def test_multiple_statements_are_blocked(self):
+        with self.assertRaises(ValueError):
+            execute_query("SELECT * FROM employees; DELETE FROM employees")
+
+    def test_empty_query_is_blocked(self):
+        with self.assertRaises(ValueError):
+            execute_query("")
+
+    def test_invalid_sql_is_handled(self):
+        with self.assertRaises(Exception):
+            execute_query("SELECT * FROM unknown_table")
+
+
+if __name__ == "__main__":
+    unittest.main()

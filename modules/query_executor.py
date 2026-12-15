@@ -18,23 +18,30 @@ def execute_query(sql_query):
 
     sql_query = sql_query.strip()
 
-    # 2. Allow only SELECT queries
-    if not sql_query.upper().startswith("SELECT"):
-        raise ValueError("Only SELECT queries are allowed.")
-
-    # 3. Prevent multiple SQL statements
+    # 2. Remove trailing semicolons
     cleaned_query = sql_query.rstrip(";").strip()
 
+    # 3. Prevent multiple SQL statements
     if ";" in cleaned_query:
-        raise ValueError("Multiple SQL statements are not allowed.")
+        raise ValueError(
+            "Multiple SQL statements are not allowed."
+        )
 
-    # 4. Check database availability
+    # 4. Allow only SELECT or WITH queries
+    first_word = cleaned_query.split(maxsplit=1)[0].upper()
+
+    if first_word not in ("SELECT", "WITH"):
+        raise ValueError(
+            "Only SELECT queries are allowed."
+        )
+
+    # 5. Check database availability
     if not DATABASE_PATH.exists():
         raise FileNotFoundError(
             f"Database not found: {DATABASE_PATH}"
         )
 
-    # 5. Connect in read-only mode
+    # 6. Connect in read-only mode
     connection = sqlite3.connect(
         f"file:{DATABASE_PATH.as_posix()}?mode=ro",
         uri=True
@@ -44,19 +51,19 @@ def execute_query(sql_query):
 
         cursor = connection.cursor()
 
-        # 6. Execute SQL query
+        # 7. Execute query
         cursor.execute(cleaned_query)
 
-        # 7. Fetch results
+        # 8. Fetch results
         rows = cursor.fetchall()
 
-        # 8. Get column names
+        # 9. Get column names
         columns = [
             description[0]
             for description in cursor.description
         ]
 
-        # 9. Convert results into DataFrame
+        # 10. Convert results into DataFrame
         result = pd.DataFrame(rows, columns=columns)
 
         return result
@@ -68,6 +75,4 @@ def execute_query(sql_query):
         ) from error
 
     finally:
-
         connection.close()
-

@@ -1,115 +1,221 @@
+# \# Text-to-SQL with Clarification Engine
 
-# Text-to-SQL with Clarification Engine
 
-## Project Overview
+# A Python-based application that converts supported natural language questions into SQL queries, executes them on an SQLite database, and displays results through a command-line interface or Streamlit web application.
 
-Text-to-SQL with Clarification Engine is a Python-based application that allows users to interact with a database using natural language questions.
 
-The system converts supported English questions into SQL queries, executes them on an SQLite database, and displays the results through a Streamlit web interface.
+# The system also includes a clarification engine that asks users for missing information when they submit vague salary-related questions.
 
-When users ask vague salary-related questions, the system requests additional information before generating a query.
 
-## Features
+# \## Features
 
-- Natural language database queries
-- Automatic SQL query generation using predefined rules
-- Clarification for vague salary questions
-- Employee database operations
-- Sales data analysis
-- SQL query execution using SQLite
-- Interactive Streamlit web interface
-- Tabular display of query results
 
-## Technologies Used
+# \- Convert supported English questions into SQL queries.
 
-- Python
-- SQLite
-- Pandas
-- Streamlit
-- Regular Expressions
+# \- Generate SQL using predefined rules.
 
-## Project Structure
+# \- Ask follow-up questions for vague salary requests.
 
-text-to-sql-clarification/
-│
-├── modules/
-│   ├── clarification.py
-│   ├── sql_generator.py
-│   └── query_executor.py
-│
-├── app.py
-├── streamlit_app.py
-├── database.py
-├── database.db
-├── requirements.txt
-└── README.md
+# \- Query employee and sales databases.
 
-## Installation
+# \- Execute SQL queries using SQLite.
 
-1. Clone the repository:
+# \- Basic read-only query restrictions.
 
-   git clone YOUR_GITHUB_REPOSITORY_URL
+# \- Display results using Pandas.
 
-2. Open the project folder:
+# \- Interactive Streamlit chat interface.
 
-   cd text-to-sql-clarification
+# \- Command-line interface.
 
-3. Create a virtual environment:
+# \- Automated tests.
 
-   python -m venv .venv
 
-4. Activate the virtual environment:
+# \## Technologies Used
 
-   Windows:
-   .venv\Scripts\activate
 
-5. Install dependencies:
+# \- Python
 
-   pip install -r requirements.txt
+# \- SQLite
 
-## Run the Application
+# \- Pandas
 
-Start the Streamlit application:
+# \- Streamlit
 
-   streamlit run streamlit_app.py
+# \- Regular Expressions
 
-The application will open in your browser.
+# \- Unittest
 
-## Example Questions
 
-### Employee Queries
+# \## Project Structure
 
-- Show all employees
-- Show IT employees
-- Show employees earning above 40000
-- Who has the highest salary?
-- What is the average salary?
 
-### Sales Queries
+# &#x20;   text-to-sql-clarification/
 
-- How many sales records are there?
-- What is the total sales amount?
-- Show sales by product
-- Which product has the highest sales?
+# &#x20;   ├── modules/
 
-## How It Works
+# &#x20;   │   ├── assistant.py
 
-1. User enters a natural language question.
-2. Clarification module checks whether additional information is needed.
-3. SQL generator creates a query using predefined rules.
-4. Query executor runs the SQL query on SQLite.
-5. Pandas processes the output.
-6. Streamlit displays the results.
+# &#x20;   │   ├── clarification.py
 
-## Future Improvements
+# &#x20;   │   ├── sql\_generator.py
 
-- Integration with a local Large Language Model (LLM)
-- Support for more complex SQL queries
-- Improved natural language understanding
-- Additional database support
+# &#x20;   │   └── query\_executor.py
 
-## Author
+# &#x20;   ├── app.py
 
-Sathwik Amraji
+# &#x20;   ├── streamlit\_app.py
 
-B.Tech - Artificial Intelligence and Machine Learning
+# &#x20;   ├── database.db
+
+# &#x20;   ├── requirements.txt
+
+# &#x20;   ├── README.md
+
+# &#x20;   ├── PROJECT\_NOTES.md
+
+# &#x20;   ├── test\_clarification.py
+
+# &#x20;   ├── test\_query\_executor.py
+
+# &#x20;   └── test\_sql\_generator.py
+
+
+# \## Installation
+
+
+# 1\. Clone the repository:
+
+
+# &#x20;   git clone https://github.com/sathwik-amraji/text-to-sql-clarification.git
+
+
+# 2\. Open the project folder:
+
+
+# &#x20;   cd text-to-sql-clarification
+
+
+# 3\. Create a virtual environment:
+
+
+# &#x20;   python -m venv .venv
+
+
+# 4\. Activate the environment (Windows PowerShell):
+
+
+# &#x20;   .venv\\Scripts\\Activate.ps1
+
+
+# 5\. Install dependencies:
+
+
+# &#x20;   pip install -r requirements.txt
+
+
+# \## Run the Application
+
+
+# Command-line interface:
+
+
+# &#x20;   python app.py
+
+
+# Streamlit web application:
+
+
+# &#x20;   streamlit run streamlit\_app.py
+
+
+# \## Example Questions
+
+
+# \### Employee Queries
+
+
+# \- Show all employees
+
+# \- Show IT employees
+
+# \- Show employees earning above 40000
+
+# \- Who has the highest salary?
+
+# \- What is the average salary?
+
+# \- Show employees with high salaries
+
+
+# \### Sales Queries
+
+
+# \- How many sales records are there?
+
+# \- What is the total sales amount?
+
+# \- What is the average sales?
+
+# \- Show sales by product
+
+# \- Which product has the highest sales?
+
+
+# \## How It Works
+
+
+# 1\. User enters a natural language question.
+
+# 2\. The clarification engine checks whether more information is needed.
+
+# 3\. The SQL generator creates a query using predefined rules.
+
+# 4\. The query executor runs the SQL query on SQLite.
+
+# 5\. Pandas processes the output.
+
+# 6\. Results are displayed through the CLI or Streamlit.
+
+
+# \## Run Tests
+
+
+# &#x20;   python test\_clarification.py
+
+# &#x20;   python test\_query\_executor.py
+
+# &#x20;   python test\_sql\_generator.py
+
+
+# \## Current Limitations
+
+
+# \- SQL generation currently uses predefined rules, not an LLM.
+
+# \- Only supported question patterns are processed.
+
+# \- Clarification currently focuses on salary-related questions.
+
+# \- Query restrictions are basic and are not production-grade security.
+
+
+# \## Future Improvements
+
+
+# \- Integration with a free local Large Language Model (LLM).
+
+# \- Support for more complex SQL queries.
+
+# \- Improved natural language understanding.
+
+# \- Additional database support.
+
+
+# \## Author
+
+
+# \*\*Sathwik Amraji\*\*
+
+
+# B.Tech - Artificial Intelligence and Machine Learning

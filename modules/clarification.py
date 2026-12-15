@@ -1,32 +1,33 @@
-
-
-import re
+﻿import re
 
 
 def check_clarification(user_question):
 
-    question = user_question.lower()
+    question = user_question.lower().strip()
 
-    # Identify vague salary-related expressions
-    vague_salary_words = [
+    high_salary_words = [
         "high salary",
-        "good salary",
-        "low salary",
         "high salaries",
-        "good salaries",
-        "low salaries",
         "well paid",
-        "poorly paid"
+        "well-paid",
+        "good salary",
+        "good salaries"
     ]
 
-    # Identify salary amounts and comparisons
+    low_salary_words = [
+        "low salary",
+        "low salaries",
+        "poorly paid",
+        "poorly-paid"
+    ]
+
     salary_patterns = [
         r"(?:salary|salaries|earning|earnings|paid)"
         r"\s*(?:of|is|are|above|below|over|under|greater than|less than)?"
-        r"\s*(?:rs\.?|inr|₹)?\s*\d+",
+        r"\s*(?:rs\.?|inr)?\s*[\d,]+",
 
         r"(?:above|below|over|under|greater than|less than)"
-        r"\s*(?:rs\.?|inr|₹)?\s*\d+"
+        r"\s*(?:rs\.?|inr)?\s*[\d,]+"
     ]
 
     has_salary_amount = any(
@@ -34,25 +35,34 @@ def check_clarification(user_question):
         for pattern in salary_patterns
     )
 
-    is_vague_salary = any(
-        word in question
-        for word in vague_salary_words
+    is_high_salary = any(
+        word in question for word in high_salary_words
     )
 
-    # Ask for clarification if salary requirement is vague
-    if is_vague_salary and not has_salary_amount:
+    is_low_salary = any(
+        word in question for word in low_salary_words
+    )
 
+    comparison = None
+
+    if is_high_salary:
+        comparison = "above"
+
+    elif is_low_salary:
+        comparison = "below"
+
+    if (is_high_salary or is_low_salary) and not has_salary_amount:
         return {
             "needs_clarification": True,
             "question": (
                 "What salary amount should I consider? "
-                "Please specify a salary amount, "
-                "for example ₹40000."
-            )
+                "Please specify an amount, for example 40000."
+            ),
+            "comparison": comparison
         }
 
-    # No clarification required
     return {
         "needs_clarification": False,
-        "question": None
+        "question": None,
+        "comparison": comparison
     }

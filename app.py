@@ -1,95 +1,79 @@
 
-import re
-
-from modules.clarification import check_clarification
-from modules.sql_generator import generate_sql
-from modules.query_executor import execute_query
-
-
-def process_question(user_question):
-
-    if not user_question or not user_question.strip():
-        return "Please enter a valid question."
-
-    clarification = check_clarification(user_question)
-
-    if clarification["needs_clarification"]:
-        return clarification["question"]
-
-    sql_query = generate_sql(user_question)
-
-    if not sql_query or sql_query == "NEEDS_CLARIFICATION":
-        return "I need more information to answer that question."
-
-    print("\nGenerated SQL:")
-    print(sql_query)
-
-    try:
-        result = execute_query(sql_query)
-
-        if result.empty:
-            return "No matching records found."
-
-        return result
-
-    except (ValueError, RuntimeError, FileNotFoundError) as error:
-        return f"Error: {error}"
+from modules.assistant import process_question
 
 
 def main():
 
     print("===== TEXT TO SQL WITH CLARIFICATION ENGINE =====")
+    print("Type 'exit' to quit.")
 
     pending_question = None
+    pending_comparison = None
 
     while True:
 
         user_question = input(
-            "\nAsk your database question (type exit to quit): "
-        )
+            "\nAsk your database question: "
+        ).strip()
 
-        if user_question.lower().strip() == "exit":
+        if user_question.lower() == "exit":
             print("Thank you for using our system!")
             break
 
-        print("\nProcessing your question...")
+        if not user_question:
+            print("Please enter a valid question.")
+            continue
 
+        # Handle salary clarification follow-up
         if pending_question is not None:
 
-            # Check whether follow-up contains a number
-            has_amount = re.search(r"\d+", user_question)
-
-            if not has_amount:
-                print("\nAI Response:")
-                print(
-                    "Please provide a salary amount, "
-                    "for example: above 40000 or below 35000."
-                )
+            if not user_question.isdigit():
+                print("Please enter a valid salary amount, for example 40000.")
                 continue
 
-            combined_question = pending_question + " " + user_question
+            combined_question = (
+                pending_question
+                + " "
+                + pending_comparison
+                + " "
+                + user_question
+            )
+
+            pending_question = None
+            pending_comparison = None
 
             response = process_question(combined_question)
 
-            pending_question = None
-
         else:
-
-            clarification = check_clarification(user_question)
-
-            if clarification["needs_clarification"]:
-                pending_question = user_question
 
             response = process_question(user_question)
 
+            if (
+                response["status"] == "clarification"
+                and response.get("comparison") is not None
+            ):
+                pending_question = user_question
+                pending_comparison = response["comparison"]
+
         print("\nAI Response:")
 
-        if isinstance(response, str):
-            print(response)
-        else:
-            print(response.to_string(index=False))
+        if response["status"] == "clarification":
+            print(response["message"])
+
+        elif response["status"] == "error":
+            print(response["message"])
+
+        elif response["status"] == "success":
+
+            print("\nGenerated SQL:")
+            print(response["sql"])
+
+            print("\nDatabase Results:")
+            print(response["message"])
+
+            if not response["data"].empty:
+                print(response["data"].to_string(index=False))
 
 
 if __name__ == "__main__":
     main()
-
