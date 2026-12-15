@@ -1,0 +1,6 @@
+
+streamlit---> Creates the web interface
+sqlalchemy--->Connects to and Manage DataBase
+pandas----->Display and Process Query Result
+python-dotenv---->Manage API Keys Securly
+openai-----> Converts Natural language into SQL using Ai
